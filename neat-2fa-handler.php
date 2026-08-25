@@ -5,6 +5,7 @@
  * Version: 0.2.1
  * Author: Jv Secate
  * Text Domain: neat-2fa-handler
+ * Domain Path: /languages
  * Requires PHP: 7.4
  * Requires at least: 6.0
  */
@@ -33,6 +34,7 @@ final class ASW_Account_Security {
 	}
 
 	private function __construct() {
+		add_action( 'plugins_loaded', array( $this, 'load_textdomain' ), 0 );
 		add_action( 'init', array( $this, 'register_hooks' ) );
 		add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
@@ -42,6 +44,10 @@ final class ASW_Account_Security {
 		add_filter( 'two_factor_providers', array( $this, 'filter_two_factor_providers' ), 20 );
 		add_filter( 'two_factor_enabled_providers_for_user', array( $this, 'enforce_admin_two_factor_providers' ), 20, 2 );
 		add_filter( 'two_factor_primary_provider_for_user', array( $this, 'prefer_admin_totp_provider' ), 20, 2 );
+	}
+
+	public function load_textdomain() {
+		load_plugin_textdomain( 'neat-2fa-handler', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	}
 
 	public function register_hooks() {

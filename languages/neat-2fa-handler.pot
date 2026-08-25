@@ -1,0 +1,298 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Neat2FA Handler 0.2.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-08-24 00:00-0300\n"
+"PO-Revision-Date: 2026-08-24 00:00-0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: scripts/generate-plugin-translations.py\n"
+
+#: neat-2fa-handler/neat-2fa-handler.php:435
+msgid "Active"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php
+msgid "Adds secure email confirmation for registration and checkout, plus admin 2FA controls integrated with the Two Factor plugin."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:330
+msgid "Admin Two-Factor"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:349
+msgid "Allowed Two Factor methods"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:368
+msgid "Authenticator app (TOTP)"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:732
+msgid "Back to registration"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:370
+msgid "Backup codes"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:282
+msgid "Checkout confirmation is always enforced for billing email addresses."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:286
+msgid "Checkout confirmation window"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:322
+msgid "Checkout email"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:318
+msgid "Checkout subject"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:503
+msgid "Close"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:501
+msgid "Code"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:293
+msgid "Code controls"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:734
+msgid "Code sent to %s."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:269
+msgid "Configure registration email confirmation, timed checkout confirmation, and Two Factor enforcement for admin roles."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:499
+msgid "Confirm email"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:552
+msgid "Confirm password"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:729
+msgid "Confirm your email"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:502 neat-2fa-handler/neat-2fa-handler.php:744
+msgid "Continue"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:295
+msgid "Digits"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:369
+msgid "Email code"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:1248 neat-2fa-handler/neat-2fa-handler.php:1251
+msgid "Email code sent."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:276
+msgid "Email Confirmation"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:303
+msgid "Email Templates"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:413
+msgid "Enabled methods"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:333
+msgid "Enforcement"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:1256 neat-2fa-handler/neat-2fa-handler.php:1259 neat-2fa-handler/neat-2fa-handler.php:500
+msgid "Enter the email code."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:296
+msgid "Expiry minutes"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:279
+msgid "Flows"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:288
+msgid "hours"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:304
+msgid "HTML is supported. Placeholders: {site_name}, {email}, {user_login}, {code}, {ttl_minutes}, {checkout_valid_hours}."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:289
+msgid "Logged-in customers can reuse checkout confirmation within this window. Use 0 to request a fresh code for every checkout. Guests always need a fresh code."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:414
+msgid "Login protection"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:298
+msgid "Max attempts"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php neat-2fa-handler/neat-2fa-handler.php:240 neat-2fa-handler/neat-2fa-handler.php:241 neat-2fa-handler/neat-2fa-handler.php:250 neat-2fa-handler/neat-2fa-handler.php:251 neat-2fa-handler/neat-2fa-handler.php:268
+msgid "Neat2FA Handler"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:457
+msgid "Neat2FA Handler is active, but the Two Factor plugin is not active. Registration and checkout email confirmation will still work; admin 2FA controls need Two Factor enabled."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:435
+msgid "Needs setup"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:419
+msgid "No users found for the selected roles."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:434
+msgid "None"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:571
+msgid "Please confirm your password."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:971
+msgid "Please wait before requesting another code."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:337
+msgid "Prefer authenticator app when configured"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:341
+msgid "Protected roles"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:407
+msgid "Protected Users"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:504 neat-2fa-handler/neat-2fa-handler.php:506
+msgid "Recover password"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:868 neat-2fa-handler/neat-2fa-handler.php:875 neat-2fa-handler/neat-2fa-handler.php:890
+msgid "Registration could not be prepared securely. Please try again."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:311
+msgid "Registration email"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:307
+msgid "Registration subject"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:281
+msgid "Require code before account registration"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:335
+msgid "Require Two Factor for selected roles"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:297
+msgid "Resend cooldown seconds"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:412
+msgid "Roles"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:360
+msgid "Save security settings"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:446
+msgid "Settings"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:325
+msgid "Shown when a customer confirms their billing email during checkout."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:314
+msgid "Shown when a customer confirms their email before account registration."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:1011
+msgid "The code expired. Please request a new code."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:996
+msgid "The confirmation email could not be sent."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:576
+msgid "The password confirmation does not match."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:1023
+msgid "The verification code could not be verified."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:756
+msgid "The verification request is no longer valid."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:761
+msgid "This verification session expired. Please start registration again."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:1017
+msgid "Too many incorrect attempts. Please request a new code."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:463
+msgid "Two Factor integration found. Authenticator app and email-code login protection can be managed here without modifying the Two Factor plugin."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:467
+msgid "Two Factor integration was not found. Activate the Two Factor plugin to enable admin 2FA enforcement."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:336
+msgid "Use email code as a secure fallback for protected roles"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:638
+msgid "Use password recovery: %s"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:411
+msgid "User"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:741
+msgid "Verification code"
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:731
+msgid "Verification expired."
+msgstr ""
+
+#: neat-2fa-handler/neat-2fa-handler.php:787
+msgid "WooCommerce registration is unavailable."
+msgstr ""
