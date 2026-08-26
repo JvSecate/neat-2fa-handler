@@ -5,6 +5,8 @@
 	var headerName = config.checkoutHeader || 'X-Neat-2FA-Code';
 	var pendingCheckoutCode = '';
 	var lastCheckoutButton = null;
+	var checkoutModalPreviousFocus = null;
+	var checkoutModalPreviousOverflow = '';
 
 	function checkoutRequestUrl( input ) {
 		if ( 'string' === typeof input ) {
@@ -94,6 +96,11 @@
 
 		notice.textContent = message || '';
 		input.value = pendingCheckoutCode || '';
+		if ( modal.hidden ) {
+			checkoutModalPreviousFocus = document.activeElement;
+			checkoutModalPreviousOverflow = document.body.style.overflow || '';
+			document.body.style.overflow = 'hidden';
+		}
 		modal.hidden = false;
 		window.setTimeout( function () {
 			input.focus();
@@ -104,6 +111,11 @@
 		var modal = document.getElementById( 'asw-checkout-modal' );
 		if ( modal ) {
 			modal.hidden = true;
+			document.body.style.overflow = checkoutModalPreviousOverflow;
+			if ( checkoutModalPreviousFocus && checkoutModalPreviousFocus.focus ) {
+				checkoutModalPreviousFocus.focus( { preventScroll: true } );
+			}
+			checkoutModalPreviousFocus = null;
 		}
 	}
 
@@ -203,6 +215,24 @@
 		} );
 
 		document.addEventListener( 'keydown', function ( event ) {
+			var modal = document.getElementById( 'asw-checkout-modal' );
+			if ( 'Escape' === event.key && modal && ! modal.hidden ) {
+				event.preventDefault();
+				closeCheckoutModal();
+				return;
+			}
+			if ( 'Tab' === event.key && modal && ! modal.hidden ) {
+				var focusable = Array.prototype.slice.call( modal.querySelectorAll( 'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])' ) );
+				var first = focusable[ 0 ];
+				var last = focusable[ focusable.length - 1 ];
+				if ( event.shiftKey && document.activeElement === first ) {
+					event.preventDefault();
+					last.focus();
+				} else if ( ! event.shiftKey && document.activeElement === last ) {
+					event.preventDefault();
+					first.focus();
+				}
+			}
 			if ( 'Enter' === event.key && event.target && 'asw-checkout-modal-code' === event.target.id ) {
 				event.preventDefault();
 				continueCheckoutFromModal();
