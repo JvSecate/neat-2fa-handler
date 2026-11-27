@@ -21,7 +21,14 @@
 	}
 
 	function isCheckoutRequest( input ) {
-		return /\/wc\/store\/v1\/checkout(?:\?|$)/.test( checkoutRequestUrl( input ) );
+		var url = checkoutRequestUrl( input );
+
+		try {
+			url = decodeURIComponent( url );
+		} catch ( error ) {}
+
+		// Covers pretty permalinks, ?rest_route= and the legacy unversioned namespace.
+		return /\/wc\/store(?:\/v1)?\/checkout\/?(?:[?&#]|$)/i.test( url );
 	}
 
 	function sanitizeCode( value ) {
@@ -148,6 +155,19 @@
 		return data && 'string' === typeof data.code && 0 === data.code.indexOf( 'asw_' );
 	}
 
+	function handleCheckoutError( code, message ) {
+		// Only a wrong code is worth retrying; any other error means the stored code is stale.
+		if ( 'asw_invalid_code' !== code ) {
+			pendingCheckoutCode = '';
+			var hiddenField = hiddenClassicCodeField();
+			if ( hiddenField ) {
+				hiddenField.value = '';
+			}
+		}
+
+		openCheckoutModal( message || '' );
+	}
+
 	function maybeOpenModalFromResponse( response ) {
 		if ( ! response || response.ok ) {
 			return;
@@ -155,7 +175,7 @@
 
 		response.clone().json().then( function ( data ) {
 			if ( isNeatCheckoutError( data ) ) {
-				openCheckoutModal( data.message || '' );
+				handleCheckoutError( data.code, data.message );
 			}
 		} ).catch( function () {} );
 	}
@@ -241,9 +261,9 @@
 
 		if ( window.jQuery ) {
 			window.jQuery( document.body ).on( 'checkout_error', function () {
-				var message = document.querySelector( '.woocommerce-error, .woocommerce-NoticeGroup-checkout .woocommerce-error' );
-				if ( message && /verification code|billing email|codigo|verify|verifica/i.test( message.textContent ) ) {
-					openCheckoutModal( message.textContent.trim() );
+				var marker = document.querySelector( '.woocommerce-NoticeGroup-checkout .asw-checkout-notice, .asw-checkout-notice' );
+				if ( marker ) {
+					handleCheckoutError( marker.getAttribute( 'data-asw-code' ) || '', marker.textContent.trim() );
 				}
 			} );
 		}

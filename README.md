@@ -53,10 +53,19 @@ If the theme renders its own password recovery panel, disable the plugin panel:
 add_filter( 'neat_2fa_handler_render_password_recovery_panel', '__return_false' );
 ```
 
+The registration verification page is wrapped in `<main class="asw-verification-main">`. A theme can use its own layout class:
+
+```php
+add_filter( 'neat_2fa_handler_verification_wrapper_class', function () {
+	return 'site-main';
+} );
+```
+
 ## Theme Styling
 
 Useful selectors:
 
+- `.asw-verification-main`
 - `.asw-verification-page`
 - `.asw-password-confirm-row`
 - `.asw-password-recovery-panel`

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Neat2FA Handler
  * Description: Adds secure email confirmation for registration and checkout, plus admin 2FA controls integrated with the Two Factor plugin.
- * Version: 0.2.2b1
+ * Version: 0.2.2b2
  * Author: Jv Secate
  * Text Domain: neat-2fa-handler
  * Domain Path: /languages
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class ASW_Account_Security {
-	const VERSION                            = '0.2.2b1';
+	const VERSION                            = '0.2.2b2';
 	const OPTION_KEY                         = 'asw_account_security_options';
 	const REGISTRATION_CODE_NAME             = 'asw_registration_verification_code';
 	const REGISTRATION_PASSWORD_CONFIRM_NAME = 'asw_registration_password_confirm';
@@ -724,7 +724,7 @@ final class ASW_Account_Security {
 		status_header( $pending ? 200 : 410 );
 		get_header();
 		?>
-		<main class="content-grid">
+		<main class="<?php echo esc_attr( apply_filters( 'neat_2fa_handler_verification_wrapper_class', 'asw-verification-main' ) ); ?>">
 			<section class="asw-verification-page" aria-labelledby="asw-registration-verification-title">
 				<h1 id="asw-registration-verification-title"><?php esc_html_e( 'Confirm your email', 'neat-2fa-handler' ); ?></h1>
 				<?php if ( ! $pending ) : ?>
@@ -791,6 +791,8 @@ final class ASW_Account_Security {
 		$_POST = isset( $pending['post_data'] ) && is_array( $pending['post_data'] ) ? $pending['post_data'] : array();
 		$_POST['email'] = $pending['email'];
 		$_POST['password'] = $pending['password'] ?? '';
+		// The raw password was confirmed before the code step; replay it so the confirmation filter passes.
+		$_POST[ self::REGISTRATION_PASSWORD_CONFIRM_NAME ] = $_POST['password'];
 
 		try {
 			$customer_id = wc_create_new_customer(
@@ -810,7 +812,7 @@ final class ASW_Account_Security {
 
 		foreach ( $_POST as $key => $value ) {
 			$key = preg_replace( '/[^A-Za-z0-9_\\-]/', '', (string) $key );
-			if ( '' === $key ) {
+			if ( '' === $key || in_array( $key, array( 'password', self::REGISTRATION_PASSWORD_CONFIRM_NAME ), true ) ) {
 				continue;
 			}
 
@@ -1070,7 +1072,7 @@ final class ASW_Account_Security {
 		$email = $this->sanitize_email_from_request( $posted['billing_email'] ?? '' );
 		$result = $this->validate_confirmation_submission( 'checkout', $email );
 		if ( is_wp_error( $result ) ) {
-			$message = $result->get_error_message();
+			$message = $this->classic_checkout_notice( $result );
 			if ( function_exists( 'wc_has_notice' ) && wc_has_notice( $message, 'error' ) ) {
 				return;
 			}
@@ -1086,12 +1088,21 @@ final class ASW_Account_Security {
 			return;
 		}
 
-		$message = $result->get_error_message();
+		$message = $this->classic_checkout_notice( $result );
 		if ( function_exists( 'wc_has_notice' ) && wc_has_notice( $message, 'error' ) ) {
 			return;
 		}
 
 		wc_add_notice( $message, 'error' );
+	}
+
+	private function classic_checkout_notice( $error ) {
+		// The marker lets the front-end script open the modal without matching translated text.
+		return sprintf(
+			'<span class="asw-checkout-notice" data-asw-code="%1$s">%2$s</span>',
+			esc_attr( $error->get_error_code() ),
+			esc_html( $error->get_error_message() )
+		);
 	}
 
 	public function validate_store_api_checkout( $result, $server, $request ) {
@@ -1180,14 +1191,17 @@ final class ASW_Account_Security {
 
 		if ( $code ) {
 			$result = $this->validate_code( $context, $email, $code );
-			if ( is_wp_error( $result ) ) {
+			if ( true === $result ) {
+				$this->store_recent_confirmation( $context, $email );
+				$results[ $cache_key ] = true;
+				return true;
+			}
+
+			// A stale code (already used or expired) falls through so a fresh code is sent.
+			if ( 'asw_code_expired' !== $result->get_error_code() ) {
 				$results[ $cache_key ] = $result;
 				return $result;
 			}
-
-			$this->store_recent_confirmation( $context, $email );
-			$results[ $cache_key ] = true;
-			return true;
 		}
 
 		if ( $this->has_pending_code( $context, $email ) ) {
@@ -1199,7 +1213,7 @@ final class ASW_Account_Security {
 		}
 
 		$result = $this->send_code( $context, $email );
-		if ( is_wp_error( $result ) && 'asw_cooldown' !== $result->get_error_code() ) {
+		if ( is_wp_error( $result ) ) {
 			$results[ $cache_key ] = $result;
 			return $result;
 		}
