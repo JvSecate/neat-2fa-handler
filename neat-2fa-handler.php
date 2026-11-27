@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Neat2FA Handler
  * Description: Adds secure email confirmation for registration and checkout, plus admin 2FA controls integrated with the Two Factor plugin.
- * Version: 0.2.2b2
+ * Version: 0.2.2b3
  * Author: Jv Secate
  * Text Domain: neat-2fa-handler
  * Domain Path: /languages
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class ASW_Account_Security {
-	const VERSION                            = '0.2.2b2';
+	const VERSION                            = '0.2.2b3';
 	const OPTION_KEY                         = 'asw_account_security_options';
 	const REGISTRATION_CODE_NAME             = 'asw_registration_verification_code';
 	const REGISTRATION_PASSWORD_CONFIRM_NAME = 'asw_registration_password_confirm';
