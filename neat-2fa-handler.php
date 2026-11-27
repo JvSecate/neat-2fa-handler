@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Neat2FA Handler
  * Description: Adds secure email confirmation for registration and checkout, plus admin 2FA controls integrated with the Two Factor plugin.
- * Version: 0.2.1
+ * Version: 0.2.2b1
  * Author: Jv Secate
  * Text Domain: neat-2fa-handler
  * Domain Path: /languages
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class ASW_Account_Security {
-	const VERSION                            = '0.2.1';
+	const VERSION                            = '0.2.2b1';
 	const OPTION_KEY                         = 'asw_account_security_options';
 	const REGISTRATION_CODE_NAME             = 'asw_registration_verification_code';
 	const REGISTRATION_PASSWORD_CONFIRM_NAME = 'asw_registration_password_confirm';
@@ -341,7 +341,7 @@ final class ASW_Account_Security {
 						<th scope="row"><?php esc_html_e( 'Protected roles', 'neat-2fa-handler' ); ?></th>
 						<td>
 							<?php foreach ( $roles as $role_key => $role ) : ?>
-								<label style="display:block"><input type="checkbox" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[admin_2fa_roles][]" value="<?php echo esc_attr( $role_key ); ?>" <?php checked( in_array( $role_key, $options['admin_2fa_roles'], true ) ); ?>> <?php echo esc_html( translate_user_role( $role['name'] ) ); ?></label>
+								<label style="display:block"><input type="checkbox" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[admin_2fa_roles][]" value="<?php echo esc_attr( $role_key ); ?>" <?php checked( in_array( $role_key, (array) $options['admin_2fa_roles'], true ) ); ?>> <?php echo esc_html( translate_user_role( $role['name'] ) ); ?></label>
 							<?php endforeach; ?>
 						</td>
 					</tr>
@@ -349,7 +349,7 @@ final class ASW_Account_Security {
 						<th scope="row"><?php esc_html_e( 'Allowed Two Factor methods', 'neat-2fa-handler' ); ?></th>
 						<td>
 							<?php foreach ( $providers as $provider_key => $provider_label ) : ?>
-								<label style="display:block"><input type="checkbox" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[admin_2fa_providers][]" value="<?php echo esc_attr( $provider_key ); ?>" <?php checked( in_array( $provider_key, $options['admin_2fa_providers'], true ) ); ?>> <?php echo esc_html( $provider_label ); ?></label>
+								<label style="display:block"><input type="checkbox" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[admin_2fa_providers][]" value="<?php echo esc_attr( $provider_key ); ?>" <?php checked( in_array( $provider_key, (array) $options['admin_2fa_providers'], true ) ); ?>> <?php echo esc_html( $provider_label ); ?></label>
 							<?php endforeach; ?>
 						</td>
 					</tr>
@@ -984,7 +984,7 @@ final class ASW_Account_Security {
 		set_transient( $cooldown_key, 1, (int) $this->option( 'resend_cooldown_seconds' ) );
 
 		$subject = $this->parse_template( $this->option( $context . '_email_subject' ), $context, $email, $code );
-		$body    = $this->parse_template( $this->option( $context . '_email_body' ), $context, $email, $code );
+		$body    = $this->parse_template( $this->option( $context . '_email_body' ), $context, $email, $code, true );
 
 		add_filter( 'wp_mail_content_type', array( $this, 'mail_content_type' ) );
 		$sent = wp_mail( $email, wp_strip_all_tags( $subject ), $body );
@@ -1046,7 +1046,7 @@ final class ASW_Account_Security {
 		return (int) $this->option( 'code_ttl_minutes' ) * MINUTE_IN_SECONDS;
 	}
 
-	private function parse_template( $template, $context, $email, $code ) {
+	private function parse_template( $template, $context, $email, $code, $html = false ) {
 		$user = get_user_by( 'email', $email );
 
 		$replacements = array(
@@ -1058,6 +1058,10 @@ final class ASW_Account_Security {
 			'{checkout_valid_hours}' => (string) $this->option( 'checkout_valid_hours' ),
 			'{context}'              => $context,
 		);
+
+		if ( $html ) {
+			$replacements = array_map( 'esc_html', $replacements );
+		}
 
 		return strtr( (string) $template, $replacements );
 	}
@@ -1095,11 +1099,12 @@ final class ASW_Account_Security {
 			return $result;
 		}
 
-		if ( 'POST' !== strtoupper( $request->get_method() ) || ! preg_match( '#^/wc/store/v1/checkout/?$#', $request->get_route() ) ) {
+		if ( 'POST' !== strtoupper( $request->get_method() ) || ! preg_match( '#^/wc/store(?:/v1)?/checkout/?$#i', $request->get_route() ) ) {
 			return $result;
 		}
 
 		// WooCommerce Blocks checkout bypasses classic hooks, so block the Store API before order creation.
+		// Routes match case-insensitively and also exist under the legacy unversioned wc/store namespace.
 		$email = $this->store_api_checkout_email( $request );
 		if ( ! $email ) {
 			return $result;
@@ -1217,7 +1222,7 @@ final class ASW_Account_Security {
 	private function store_recent_confirmation( $context, $email ) {
 		if ( $this->can_use_recent_confirmation( $context ) ) {
 			$ttl = 'checkout' === $context ? (int) $this->option( 'checkout_valid_hours' ) * HOUR_IN_SECONDS : HOUR_IN_SECONDS;
-			set_transient( 'asw_verified_' . $this->email_key( $context, $email ), time(), $ttl );
+			set_transient( $this->recent_confirmation_key( $context, $email ), time(), $ttl );
 		}
 
 		$user = get_user_by( 'email', $email );
@@ -1231,7 +1236,14 @@ final class ASW_Account_Security {
 			return false;
 		}
 
-		return (bool) get_transient( 'asw_verified_' . $this->email_key( $context, $email ) );
+		return (bool) get_transient( $this->recent_confirmation_key( $context, $email ) );
+	}
+
+	private function recent_confirmation_key( $context, $email ) {
+		// Checkout confirmations belong to the user who entered the code, not to the email alone.
+		$scope = 'checkout' === $context ? $context . ':' . get_current_user_id() : $context;
+
+		return 'asw_verified_' . $this->email_key( $scope, $email );
 	}
 
 	private function has_pending_code( $context, $email ) {
@@ -1293,6 +1305,7 @@ final class ASW_Account_Security {
 			return $enabled;
 		}
 
+		$enabled = (array) $enabled;
 		$allowed = (array) $this->option( 'admin_2fa_providers' );
 		if ( in_array( 'Two_Factor_Email', $allowed, true ) && ! in_array( 'Two_Factor_Email', $enabled, true ) ) {
 			$enabled[] = 'Two_Factor_Email';
