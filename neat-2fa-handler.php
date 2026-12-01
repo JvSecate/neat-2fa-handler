@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Neat2FA Handler
  * Description: Adds secure email confirmation for registration and checkout, plus admin 2FA controls integrated with the Two Factor plugin.
- * Version: 0.2.2b3
+ * Version: 0.2.2b4
  * Author: Jv Secate
  * Text Domain: neat-2fa-handler
  * Domain Path: /languages
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class ASW_Account_Security {
-	const VERSION                            = '0.2.2b3';
+	const VERSION                            = '0.2.2b4';
 	const OPTION_KEY                         = 'asw_account_security_options';
 	const REGISTRATION_CODE_NAME             = 'asw_registration_verification_code';
 	const REGISTRATION_PASSWORD_CONFIRM_NAME = 'asw_registration_password_confirm';
@@ -987,6 +987,27 @@ final class ASW_Account_Security {
 
 		$subject = $this->parse_template( $this->option( $context . '_email_subject' ), $context, $email, $code );
 		$body    = $this->parse_template( $this->option( $context . '_email_body' ), $context, $email, $code, true );
+
+		$user = get_user_by( 'email', $email );
+		$mail = apply_filters(
+			'neat_2fa_handler_email',
+			array(
+				'subject' => $subject,
+				'body'    => $body,
+			),
+			$context,
+			$email,
+			$code,
+			array(
+				'user_login'           => $user ? $user->user_login : '',
+				'ttl_minutes'          => (string) $this->option( 'code_ttl_minutes' ),
+				'checkout_valid_hours' => (string) $this->option( 'checkout_valid_hours' ),
+			)
+		);
+		if ( is_array( $mail ) && isset( $mail['subject'], $mail['body'] ) ) {
+			$subject = (string) $mail['subject'];
+			$body    = (string) $mail['body'];
+		}
 
 		add_filter( 'wp_mail_content_type', array( $this, 'mail_content_type' ) );
 		$sent = wp_mail( $email, wp_strip_all_tags( $subject ), $body );

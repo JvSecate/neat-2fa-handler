@@ -61,6 +61,18 @@ add_filter( 'neat_2fa_handler_verification_wrapper_class', function () {
 } );
 ```
 
+## Email Filter
+
+The verification email can be changed before it is sent. The filter receives the subject, the HTML body, the context (`registration` or `checkout`), the recipient, the code and extra values (`user_login`, `ttl_minutes`, `checkout_valid_hours`):
+
+```php
+add_filter( 'neat_2fa_handler_email', function ( $mail, $context, $email, $code, $values ) {
+	$mail['subject'] = 'Your code: ' . $code;
+
+	return $mail;
+}, 10, 5 );
+```
+
 ## Theme Styling
 
 Useful selectors:
