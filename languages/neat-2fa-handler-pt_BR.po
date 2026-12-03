@@ -253,8 +253,8 @@ msgid "The password confirmation does not match."
 msgstr "A confirmação da senha não corresponde."
 
 #: neat-2fa-handler/neat-2fa-handler.php:1023
-msgid "The verification code could not be verified."
-msgstr "Código inválido."
+msgid "Incorrect code. Please try again."
+msgstr "Código incorreto. Tente novamente."
 
 #: neat-2fa-handler/neat-2fa-handler.php:756
 msgid "The verification request is no longer valid."

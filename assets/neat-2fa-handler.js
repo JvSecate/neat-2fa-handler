@@ -102,7 +102,8 @@
 		var input = modal.querySelector( '#asw-checkout-modal-code' );
 
 		notice.textContent = message || '';
-		input.value = pendingCheckoutCode || '';
+		input.value = '';
+		setCheckoutModalBusy( false );
 		if ( modal.hidden ) {
 			checkoutModalPreviousFocus = document.activeElement;
 			checkoutModalPreviousOverflow = document.body.style.overflow || '';
@@ -112,6 +113,14 @@
 		window.setTimeout( function () {
 			input.focus();
 		}, 30 );
+	}
+
+	function setCheckoutModalBusy( busy ) {
+		var modal = document.getElementById( 'asw-checkout-modal' );
+		var button = modal ? modal.querySelector( '.asw-checkout-verify' ) : null;
+		if ( button ) {
+			button.disabled = !! busy;
+		}
 	}
 
 	function closeCheckoutModal() {
@@ -143,7 +152,8 @@
 			hiddenField.value = code;
 		}
 
-		closeCheckoutModal();
+		// Keep the modal open while the request runs; the response decides whether it closes.
+		setCheckoutModalBusy( true );
 
 		var button = checkoutButton();
 		if ( button ) {
@@ -156,13 +166,11 @@
 	}
 
 	function handleCheckoutError( code, message ) {
-		// Only a wrong code is worth retrying; any other error means the stored code is stale.
-		if ( 'asw_invalid_code' !== code ) {
-			pendingCheckoutCode = '';
-			var hiddenField = hiddenClassicCodeField();
-			if ( hiddenField ) {
-				hiddenField.value = '';
-			}
+		// A rejected code is never reused: the modal stays open with the message and an empty field.
+		pendingCheckoutCode = '';
+		var hiddenField = hiddenClassicCodeField();
+		if ( hiddenField ) {
+			hiddenField.value = '';
 		}
 
 		openCheckoutModal( message || '' );
@@ -176,8 +184,13 @@
 		response.clone().json().then( function ( data ) {
 			if ( isNeatCheckoutError( data ) ) {
 				handleCheckoutError( data.code, data.message );
+			} else {
+				// Unrelated checkout error (payment, fields): the code was accepted, let the customer fix it.
+				closeCheckoutModal();
 			}
-		} ).catch( function () {} );
+		} ).catch( function () {
+			closeCheckoutModal();
+		} );
 	}
 
 	function initFetchGuard() {
@@ -264,6 +277,8 @@
 				var marker = document.querySelector( '.woocommerce-NoticeGroup-checkout .asw-checkout-notice, .asw-checkout-notice' );
 				if ( marker ) {
 					handleCheckoutError( marker.getAttribute( 'data-asw-code' ) || '', marker.textContent.trim() );
+				} else {
+					closeCheckoutModal();
 				}
 			} );
 		}

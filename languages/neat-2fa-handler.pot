@@ -250,7 +250,7 @@ msgid "The password confirmation does not match."
 msgstr ""
 
 #: neat-2fa-handler/neat-2fa-handler.php:1023
-msgid "The verification code could not be verified."
+msgid "Incorrect code. Please try again."
 msgstr ""
 
 #: neat-2fa-handler/neat-2fa-handler.php:756

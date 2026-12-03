@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Neat2FA Handler
  * Description: Adds secure email confirmation for registration and checkout, plus admin 2FA controls integrated with the Two Factor plugin.
- * Version: 0.2.2b4
+ * Version: 0.2.4
  * Author: Jv Secate
  * Text Domain: neat-2fa-handler
  * Domain Path: /languages
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class ASW_Account_Security {
-	const VERSION                            = '0.2.2b4';
+	const VERSION                            = '0.2.4';
 	const OPTION_KEY                         = 'asw_account_security_options';
 	const REGISTRATION_CODE_NAME             = 'asw_registration_verification_code';
 	const REGISTRATION_PASSWORD_CONFIRM_NAME = 'asw_registration_password_confirm';
@@ -70,6 +70,8 @@ final class ASW_Account_Security {
 		add_action( 'woocommerce_review_order_before_submit', array( $this, 'render_checkout_fields' ) );
 		add_action( 'woocommerce_checkout_process', array( $this, 'validate_checkout_process' ) );
 		add_action( 'woocommerce_after_checkout_validation', array( $this, 'validate_checkout' ), 999, 2 );
+		add_action( 'woocommerce_checkout_order_processed', array( $this, 'clear_checkout_pass' ), 10, 1 );
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'clear_checkout_pass' ), 10, 1 );
 		add_filter( 'rest_pre_dispatch', array( $this, 'validate_store_api_checkout' ), 10, 3 );
 
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
@@ -1043,7 +1045,7 @@ final class ASW_Account_Security {
 		if ( ! hash_equals( $store['hash'], wp_hash( $code ) ) ) {
 			$store['attempts'] = $attempts;
 			set_transient( 'asw_email_code_' . $key, $store, max( 1, $this->code_ttl() - ( time() - absint( $store['created_at'] ?? time() ) ) ) );
-			return new WP_Error( 'asw_invalid_code', __( 'The verification code could not be verified.', 'neat-2fa-handler' ) );
+			return new WP_Error( 'asw_invalid_code', __( 'Incorrect code. Please try again.', 'neat-2fa-handler' ) );
 		}
 
 		delete_transient( 'asw_email_code_' . $key );
@@ -1210,10 +1212,20 @@ final class ASW_Account_Security {
 			return true;
 		}
 
+		// A code already accepted for this checkout stays valid until the order is created, so a failed
+		// attempt (payment, stock, required fields) never forces a second code.
+		if ( 'checkout' === $context && $this->has_checkout_pass( $email ) ) {
+			$results[ $cache_key ] = true;
+			return true;
+		}
+
 		if ( $code ) {
 			$result = $this->validate_code( $context, $email, $code );
 			if ( true === $result ) {
 				$this->store_recent_confirmation( $context, $email );
+				if ( 'checkout' === $context ) {
+					$this->store_checkout_pass( $email );
+				}
 				$results[ $cache_key ] = true;
 				return true;
 			}
@@ -1244,6 +1256,37 @@ final class ASW_Account_Security {
 			$this->confirmation_sent_message( $context )
 		);
 		return $results[ $cache_key ];
+	}
+
+	private function checkout_pass_key( $email ) {
+		$session = '';
+		if ( function_exists( 'WC' ) && WC() && isset( WC()->session ) && WC()->session && method_exists( WC()->session, 'get_customer_id' ) ) {
+			$session = (string) WC()->session->get_customer_id();
+		}
+
+		return 'asw_checkout_pass_' . $this->email_key( 'checkout_pass:' . get_current_user_id() . ':' . $session, $email );
+	}
+
+	private function store_checkout_pass( $email ) {
+		set_transient( $this->checkout_pass_key( $email ), time(), 10 * MINUTE_IN_SECONDS );
+	}
+
+	private function has_checkout_pass( $email ) {
+		return (bool) get_transient( $this->checkout_pass_key( $email ) );
+	}
+
+	public function clear_checkout_pass( $order_id_or_order = null ) {
+		$order = $order_id_or_order;
+		if ( is_numeric( $order ) && function_exists( 'wc_get_order' ) ) {
+			$order = wc_get_order( (int) $order );
+		}
+
+		if ( is_object( $order ) && method_exists( $order, 'get_billing_email' ) ) {
+			$email = $this->sanitize_email_from_request( $order->get_billing_email() );
+			if ( $email ) {
+				delete_transient( $this->checkout_pass_key( $email ) );
+			}
+		}
 	}
 
 	private function can_use_recent_confirmation( $context ) {
